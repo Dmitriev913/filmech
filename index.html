@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Домашний киновечер 🎬✨</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="theme-bg" id="themeBg"></div>
+    <div class="theme-bg-overlay" id="themeBgOverlay"></div>
+    <canvas class="particles-layer" id="particlesLayer"></canvas>
+    <div class="floating-emojis" id="floatingEmojis"></div>
+    <canvas id="fireworksCanvas"></canvas>
+
+    <div class="container">
+        <div class="screen active" id="screen1">
+            <h1 class="main-title">Выбери фильм</h1>
+            <p class="subtitle">Вечер, который захочется повторить</p>
+            <div class="posters-grid" id="postersGrid"></div>
+        </div>
+
+        <div class="screen" id="screenDone">
+            <div class="done-message" id="doneMessage">
+                <div class="done-icon">🎬</div>
+                <h2 class="done-title" id="doneTitle"></h2>
+                <span class="done-genre" id="doneGenre"></span>
+                <p class="done-desc" id="doneDesc"></p>
+                <div class="done-stars">★★★★★</div>
+                <p class="done-subtitle">Я уже получил твой выбор в Telegram 💖</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const filmsData = [
+            {
+                id: 'after',
+                title: 'После (2019)',
+                genre: 'Мелодрама',
+                desc: 'Страсть, бунтарство и химия, от которой невозможно оторваться.',
+                poster: 'img/after.jpg',
+                theme: {
+                    bg: 'radial-gradient(circle at 30% 40%, #3a0d1a, #0d0b14)',
+                    bgOverlay: 'radial-gradient(circle at 30% 40%, rgba(58,13,26,0.6), rgba(13,11,20,0.9))',
+                    accent: '#e63946',
+                    accentLight: '#f28482',
+                    text: '#f9d8d8',
+                    particles: 'hearts',
+                    glow: 'rgba(230,57,70,0.4)',
+                }
+            },
+            {
+                id: 'window',
+                title: 'Из моего окна (2022)',
+                genre: 'Романтика',
+                desc: 'Тайные взгляды, мечты и любовь, которая ближе, чем кажется.',
+                poster: 'img/window.jpg',
+                theme: {
+                    bg: 'linear-gradient(135deg, #0f1b33, #1a1030, #0d0b14)',
+                    bgOverlay: 'linear-gradient(135deg, rgba(15,27,51,0.6), rgba(26,16,48,0.9))',
+                    accent: '#7b68ee',
+                    accentLight: '#b19cd9',
+                    text: '#e0d7ff',
+                    particles: 'stars',
+                    glow: 'rgba(123,104,238,0.4)',
+                }
+            },
+            {
+                id: 'myfault',
+                title: 'Моя вина (2023)',
+                genre: 'Драма / Любовь',
+                desc: 'Скорость, риск и запретное притяжение.',
+                poster: 'img/myfault.jpg',
+                theme: {
+                    bg: 'radial-gradient(circle at 70% 20%, #1f0610, #050208)',
+                    bgOverlay: 'radial-gradient(circle at 70% 20%, rgba(31,6,16,0.6), rgba(5,2,8,0.9))',
+                    accent: '#ff3366',
+                    accentLight: '#ff7096',
+                    text: '#ffccd5',
+                    particles: 'neonStreaks',
+                    glow: 'rgba(255,51,102,0.4)',
+                }
+            },
+            {
+                id: 'interstellar',
+                title: 'Интерстеллар (2014)',
+                genre: 'Фантастика',
+                desc: 'Космос, время и любовь, пронизывающая измерения.',
+                poster: 'img/interstellar.jpg',
+                theme: {
+                    bg: 'radial-gradient(ellipse at 20% 50%, #0a1f3a, #020812)',
+                    bgOverlay: 'radial-gradient(ellipse at 20% 50%, rgba(10,31,58,0.6), rgba(2,8,18,0.9))',
+                    accent: '#4dabf7',
+                    accentLight: '#74c0fc',
+                    text: '#d6eaff',
+                    particles: 'cosmos',
+                    glow: 'rgba(77,171,247,0.4)',
+                }
+            },
+            {
+                id: 'batman',
+                title: 'Бэтмен (2022)',
+                genre: 'Экшен / Детектив',
+                desc: 'Мрак Готэма, загадки и возмездие.',
+                poster: 'img/batman.jpg',
+                theme: {
+                    bg: 'radial-gradient(circle at 30% 30%, #1c1c1c, #05050a)',
+                    bgOverlay: 'radial-gradient(circle at 30% 30%, rgba(28,28,28,0.6), rgba(5,5,10,0.9))',
+                    accent: '#f5c518',
+                    accentLight: '#ffe066',
+                    text: '#e8e0c0',
+                    particles: 'rain',
+                    glow: 'rgba(245,197,24,0.4)',
+                }
+            },
+            {
+                id: 'gentlemen',
+                title: 'Джентльмены (2019)',
+                genre: 'Криминал / Комедия',
+                desc: 'Стиль, деньги и джентльменские разборки.',
+                poster: 'img/gentlemen.jpg',
+                theme: {
+                    bg: 'radial-gradient(ellipse at 50% 30%, #1d2e1a, #0a0d08)',
+                    bgOverlay: 'radial-gradient(ellipse at 50% 30%, rgba(29,46,26,0.6), rgba(10,13,8,0.9))',
+                    accent: '#c9a446',
+                    accentLight: '#ddc07a',
+                    text: '#efe3c3',
+                    particles: 'goldDust',
+                    glow: 'rgba(201,164,70,0.4)',
+                }
+            },
+            {
+                id: 'shutterisland',
+                title: 'Остров проклятых (2009)',
+                genre: 'Триллер / Детектив',
+                desc: 'Туман, тайны и психологическая головоломка.',
+                poster: 'img/shutterisland.jpg',
+                theme: {
+                    bg: 'linear-gradient(180deg, #1c262f, #0b1014)',
+                    bgOverlay: 'linear-gradient(180deg, rgba(28,38,47,0.6), rgba(11,16,20,0.9))',
+                    accent: '#708090',
+                    accentLight: '#a0b0c0',
+                    text: '#d3dce3',
+                    particles: 'fog',
+                    glow: 'rgba(112,128,144,0.4)',
+                }
+            }
+        ];
+
+        const TELEGRAM_TOKEN = '8020481328:AAH78HZ85tqfAn7XZNGrmpH6HOyF08CLmzI';
+        const TELEGRAM_CHAT_ID = '6656875164';
+
+        let currentTheme = filmsData[0].theme;
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function applyTheme(theme) {
+            currentTheme = theme;
+            const bg = document.getElementById('themeBg');
+            const bgOverlay = document.getElementById('themeBgOverlay');
+            const root = document.documentElement;
+
+            bg.style.background = theme.bg;
+            bgOverlay.style.background = theme.bgOverlay;
+            document.body.style.setProperty('--accent', theme.accent);
+            document.body.style.setProperty('--accent-light', theme.accentLight);
+            document.body.style.setProperty('--text-light', theme.text);
+            document.body.style.setProperty('--glow-color', theme.glow);
+
+            initParticles(theme.particles);
+        }
+
+        function sendToTelegram(msg) {
+            fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: msg })
+            }).catch(() => {});
+        }
+
+        function launchFireworks() {
+            const canvas = document.getElementById('fireworksCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.style.display = 'block';
+            let particles = [];
+            const colors = [currentTheme.accent, currentTheme.accentLight, '#ffd700', '#fff'];
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => {
+                    for (let j = 0; j < 30; j++) {
+                        particles.push({
+                            x: Math.random() * canvas.width,
+                            y: Math.random() * canvas.height * 0.5,
+                            vx: (Math.random() - 0.5) * 6,
+                            vy: (Math.random() - 0.5) * 6 - 2,
+                            alpha: 1,
+                            color: colors[Math.floor(Math.random() * colors.length)],
+                            size: Math.random() * 3 + 1
+                        });
+                    }
+                }, i * 250);
+            }
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles = particles.filter(p => p.alpha > 0.01);
+                particles.forEach(p => {
+                    p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.alpha -= 0.012;
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+                });
+                if (particles.length) requestAnimationFrame(animate);
+                else canvas.style.display = 'none';
+            }
+            animate();
+        }
+
+        function selectFilm(film) {
+            applyTheme(film.theme);
+
+            document.getElementById('doneTitle').textContent = film.title;
+            document.getElementById('doneGenre').textContent = film.genre;
+            document.getElementById('doneDesc').textContent = film.desc;
+
+            const doneMessage = document.getElementById('doneMessage');
+            doneMessage.style.animation = 'none';
+            doneMessage.offsetHeight;
+            doneMessage.style.animation = '';
+
+            showScreen('screenDone');
+            launchFireworks();
+            sendToTelegram(`🎬 Выбрала фильм!\n\n${film.title}\n${film.genre}\n\n${film.desc}`);
+        }
+
+        function buildGallery() {
+            const grid = document.getElementById('postersGrid');
+            grid.innerHTML = '';
+
+            filmsData.forEach((film) => {
+                const card = document.createElement('div');
+                card.className = 'poster-card';
+                card.style.backgroundImage = `url('${film.poster}')`;
+
+                const overlay = document.createElement('div');
+                overlay.className = 'poster-overlay';
+
+                const textWrapper = document.createElement('div');
+                textWrapper.className = 'overlay-text';
+                textWrapper.innerHTML = `<h3>${film.title}</h3><p>${film.genre}</p>`;
+
+                const btn = document.createElement('button');
+                btn.className = 'card-select-btn';
+                btn.textContent = 'Выбрать';
+
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    selectFilm(film);
+                });
+
+                overlay.appendChild(textWrapper);
+                overlay.appendChild(btn);
+                card.appendChild(overlay);
+
+                card.addEventListener('mouseenter', () => {
+                    applyTheme(film.theme);
+                    document.querySelectorAll('.poster-card').forEach(c => {
+                        if (c !== card) {
+                            c.style.filter = 'brightness(0.4) blur(3px)';
+                            c.style.transform = 'scale(0.95)';
+                        }
+                    });
+                    card.style.transform = 'translateY(-14px) scale(1.1)';
+                    card.style.filter = 'brightness(1.25)';
+                    card.style.boxShadow = `0 35px 60px rgba(0,0,0,0.8), 0 0 50px ${film.theme.glow}`;
+                    card.style.zIndex = '20';
+                    card.style.borderColor = film.theme.accentLight;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    applyTheme(filmsData[0].theme);
+                    document.querySelectorAll('.poster-card').forEach(c => {
+                        c.style.filter = 'brightness(0.85)';
+                        c.style.transform = '';
+                        c.style.boxShadow = '0 15px 30px rgba(0,0,0,0.5)';
+                        c.style.zIndex = '1';
+                        c.style.borderColor = 'transparent';
+                    });
+                });
+
+                grid.appendChild(card);
+            });
+        }
+
+        buildGallery();
+
+        // Частицы
+        const particlesCanvas = document.getElementById('particlesLayer');
+        const pCtx = particlesCanvas.getContext('2d');
+        let pParticles = [];
+        let targetParticles = [];
+        let morphProgress = 1;
+
+        function initParticles(type) {
+            particlesCanvas.width = window.innerWidth;
+            particlesCanvas.height = window.innerHeight;
+            targetParticles = [];
+            for (let i = 0; i < 60; i++) {
+                targetParticles.push(createParticle(type));
+            }
+            if (pParticles.length === 0) {
+                pParticles = targetParticles.map(p => ({...p}));
+                morphProgress = 1;
+            } else {
+                morphProgress = 0;
+            }
+        }
+
+        function createParticle(type) {
+            return {
+                x: Math.random() * particlesCanvas.width,
+                y: Math.random() * particlesCanvas.height,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: -0.2 - Math.random() * 0.5,
+                size: Math.random() * 4 + 2,
+                alpha: Math.random() * 0.7 + 0.3,
+                type,
+                color: currentTheme.accentLight
+            };
+        }
+
+        function drawParticles() {
+            pCtx.clearRect(0, 0, particlesCanvas.width, particlesCanvas.height);
+            if (morphProgress < 1 && targetParticles.length === pParticles.length) {
+                morphProgress = Math.min(1, morphProgress + 0.02);
+                for (let i = 0; i < pParticles.length; i++) {
+                    pParticles[i].size += (targetParticles[i].size - pParticles[i].size) * 0.05;
+                    pParticles[i].color = targetParticles[i].color;
+                    pParticles[i].vx += (targetParticles[i].vx - pParticles[i].vx) * 0.05;
+                    pParticles[i].vy += (targetParticles[i].vy - pParticles[i].vy) * 0.05;
+                    pParticles[i].alpha += (targetParticles[i].alpha - pParticles[i].alpha) * 0.05;
+                }
+            }
+            pParticles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.y < -10) p.y = particlesCanvas.height + 10;
+                if (p.x < 0) p.x = particlesCanvas.width;
+                if (p.x > particlesCanvas.width) p.x = 0;
+                pCtx.globalAlpha = p.alpha;
+                pCtx.fillStyle = p.color;
+                if (['hearts', 'stars', 'cosmos', 'goldDust', 'fog'].includes(p.type)) {
+                    pCtx.beginPath();
+                    pCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    pCtx.fill();
+                } else if (p.type === 'neonStreaks') {
+                    pCtx.fillRect(p.x, p.y, p.size * 2, 1);
+                } else if (p.type === 'rain') {
+                    pCtx.fillRect(p.x, p.y, 1, p.size * 3);
+                }
+            });
+            requestAnimationFrame(drawParticles);
+        }
+
+        window.addEventListener('resize', () => {
+            particlesCanvas.width = window.innerWidth;
+            particlesCanvas.height = window.innerHeight;
+        });
+
+        drawParticles();
+
+        // Падающие эмодзи
+        const emojiLayer = document.getElementById('floatingEmojis');
+        setInterval(() => {
+            const emoji = document.createElement('span');
+            emoji.className = 'falling-emoji';
+            emoji.textContent = ['🍿','🎬','🎥','✨','💫','🎞️','💖'][Math.floor(Math.random() * 7)];
+            emoji.style.left = Math.random() * 100 + '%';
+            emoji.style.animationDuration = Math.random() * 4 + 5 + 's';
+            emojiLayer.appendChild(emoji);
+            setTimeout(() => emoji.remove(), 10000);
+        }, 800);
+
+        applyTheme(filmsData[0].theme);
+    </script>
+</body>
+</html>
